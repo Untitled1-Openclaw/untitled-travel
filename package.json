@@ -1,0 +1,16 @@
+{
+  "name": "travel-board",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "cli": "node travel-cli.js"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "bin": {
+    "travel-board": "./travel-cli.js"
+  }
+}

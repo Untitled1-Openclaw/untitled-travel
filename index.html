@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#f8f7f3">
+  <title>Travel Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css?v=37">
+  <script src="https://unpkg.com/lucide@0.468.0/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <div id="app">
+    <header class="topbar">
+      <div class="brand">
+        <div class="mark">T</div>
+        <div>
+          <h1>Travel Board</h1>
+          <span id="syncStatus">Connecting</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div id="presence" class="presence"></div>
+        <button id="profileBtn" class="icon-btn" aria-label="Profile" title="Profile"><i data-lucide="user-round"></i></button>
+      </div>
+    </header>
+
+    <main class="shell">
+      <section class="toolbar" aria-label="Board tools">
+        <button id="addCardBtn" class="tool primary"><i data-lucide="sticky-note"></i><span>Card</span></button>
+        <button id="addAreaBtn" class="tool"><i data-lucide="map"></i><span>Area</span></button>
+        <button id="addDayBtn" class="tool"><i data-lucide="calendar-plus"></i><span>Day</span></button>
+        <button id="undoBtn" class="tool" aria-label="Undo last change" title="Undo last change" disabled><i data-lucide="undo-2"></i><span>Undo</span></button>
+        <button id="historyBtn" class="tool" aria-label="Open changelog" title="Open changelog"><i data-lucide="history"></i><span>Log</span></button>
+        <button id="fitBtn" class="tool"><i data-lucide="scan"></i><span>Fit</span></button>
+        <button id="zoomOutBtn" class="tool" aria-label="Zoom out" title="Zoom out"><i data-lucide="zoom-out"></i><span>Out</span></button>
+        <button id="zoomInBtn" class="tool" aria-label="Zoom in" title="Zoom in"><i data-lucide="zoom-in"></i><span>In</span></button>
+        <span id="zoomLabel" class="zoom-label" aria-live="polite">100%</span>
+        <div class="mobile-view-toggle" role="group" aria-label="Mobile view">
+          <button id="boardViewBtn" class="view-toggle active" type="button" aria-pressed="true"><i data-lucide="layout-dashboard"></i><span>Board</span></button>
+          <button id="calendarViewBtn" class="view-toggle" type="button" aria-pressed="false"><i data-lucide="calendar-days"></i><span>Calendar</span></button>
+        </div>
+      </section>
+
+      <section class="workbench" id="workbench" data-mobile-view="board">
+        <div class="board-wrap" id="boardWrap">
+          <div class="board-stage" id="boardStage">
+            <div class="board" id="board" aria-label="Travel planning board"></div>
+          </div>
+        </div>
+        <aside class="calendar" id="calendar" aria-label="Trip calendar"></aside>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="profileDialog" class="dialog">
+    <form method="dialog" class="dialog-panel">
+      <h2>Your profile</h2>
+      <label>Name <input id="nameInput" autocomplete="name" maxlength="60"></label>
+      <div class="profile-color-row">
+        <label>Color <input id="colorInput" type="color"></label>
+        <span id="colorSwatch" class="color-swatch" aria-hidden="true"></span>
+        <button id="startTutorialBtn" type="button">Start tutorial</button>
+      </div>
+      <menu>
+        <button value="cancel">Cancel</button>
+        <button id="saveProfileBtn" value="default" class="primary-action">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="editorDialog" class="dialog">
+    <form method="dialog" class="dialog-panel editor">
+      <div class="editor-head">
+        <h2 id="editorTitle">Card</h2>
+        <button id="deleteBtn" class="danger" value="delete" type="button"><i data-lucide="trash-2"></i></button>
+      </div>
+      <section class="editor-section editor-basics" aria-label="Card basics">
+        <label>Title <input id="cardTitleInput" maxlength="100"></label>
+        <label>Type
+          <select id="cardTypeInput">
+            <option value="hotel">Hotel</option>
+            <option value="destination">Destination</option>
+            <option value="daytrip">Day trip</option>
+            <option value="restaurant">Restaurant</option>
+            <option value="note">Note</option>
+            <option value="transport">Transport</option>
+          </select>
+        </label>
+      </section>
+      <section class="editor-section editor-notes" aria-labelledby="cardNotesHeading">
+        <h3 id="cardNotesHeading">Notes</h3>
+        <textarea id="cardNotesInput" rows="6"></textarea>
+      </section>
+      <section class="editor-subcards" aria-label="Subcards">
+        <div class="section-head">
+          <h3>Subcards</h3>
+          <button id="addSubcardBtn" type="button"><i data-lucide="plus"></i><span>Add</span></button>
+        </div>
+        <div id="editorSubcards" class="editor-subcard-list"></div>
+      </section>
+      <section class="editor-images" aria-label="Card images">
+        <div class="section-head">
+          <h3>Pictures</h3>
+        </div>
+        <label>Image link <input id="cardImageLinkInput" inputmode="url" placeholder="https://..."></label>
+        <label>Upload image <input id="cardImageFileInput" type="file" accept="image/*"></label>
+        <div id="editorImages" class="editor-image-list"></div>
+      </section>
+      <section class="editor-section editor-link-section" aria-labelledby="cardLinksHeading">
+        <h3 id="cardLinksHeading">Links</h3>
+        <div class="link-fetch-row">
+          <label>Paste link <input id="linkInput" inputmode="url" placeholder="https://..."></label>
+          <button id="fetchCardLinkBtn" type="button"><i data-lucide="sparkles"></i><span>Fetch</span></button>
+        </div>
+        <div id="cardLinkStatus" class="link-fetch-status" aria-live="polite"></div>
+        <div id="editorLinks" class="editor-links"></div>
+      </section>
+      <section class="editor-days" aria-label="Linked days">
+        <h3>Days</h3>
+        <div id="editorDays" class="editor-day-list"></div>
+      </section>
+      <menu>
+        <button id="cancelCardEditBtn" type="button" value="cancel">Cancel</button>
+        <button id="saveCardBtn" value="default" class="primary-action">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="subcardDialog" class="dialog">
+    <form method="dialog" class="dialog-panel editor">
+      <div class="editor-head">
+        <h2 id="subcardEditorTitle">Subcard</h2>
+        <button id="deleteSubcardBtn" class="danger" value="delete" type="button"><i data-lucide="trash-2"></i></button>
+      </div>
+      <section class="editor-section subcard-parent-section" aria-labelledby="subcardParentHeading">
+        <div class="section-head">
+          <h3 id="subcardParentHeading">Main card</h3>
+          <button id="viewParentCardBtn" type="button"><i data-lucide="external-link"></i><span>View</span></button>
+        </div>
+        <label>Attached to
+          <select id="subcardParentSelect"></select>
+        </label>
+      </section>
+      <section class="editor-section editor-basics" aria-label="Subcard basics">
+        <label>Title <input id="subcardTitleInput" maxlength="100"></label>
+      </section>
+      <section class="editor-section editor-notes" aria-labelledby="subcardNotesHeading">
+        <h3 id="subcardNotesHeading">Notes</h3>
+        <textarea id="subcardNotesInput" rows="6"></textarea>
+      </section>
+      <section class="editor-images" aria-label="Subcard images">
+        <div class="section-head">
+          <h3>Pictures</h3>
+        </div>
+        <label>Image link <input id="subcardImageLinkInput" inputmode="url" placeholder="https://..."></label>
+        <label>Upload image <input id="subcardImageFileInput" type="file" accept="image/*"></label>
+        <div id="subcardImages" class="editor-image-list"></div>
+      </section>
+      <section class="editor-section editor-link-section" aria-labelledby="subcardLinksHeading">
+        <h3 id="subcardLinksHeading">Links</h3>
+        <div class="link-fetch-row">
+          <label>Paste link <input id="subcardLinkInput" inputmode="url" placeholder="https://..."></label>
+          <button id="fetchSubcardLinkBtn" type="button"><i data-lucide="sparkles"></i><span>Fetch</span></button>
+        </div>
+        <div id="subcardLinkStatus" class="link-fetch-status" aria-live="polite"></div>
+        <div id="subcardLinks" class="editor-links"></div>
+      </section>
+      <section class="editor-days" aria-label="Linked days">
+        <h3>Days</h3>
+        <div id="subcardDays" class="editor-day-list"></div>
+      </section>
+      <menu>
+        <button id="cancelSubcardEditBtn" type="button" value="cancel">Cancel</button>
+        <button id="saveSubcardBtn" value="default" class="primary-action">Save</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="discardDialog" class="dialog">
+    <form method="dialog" class="dialog-panel confirm-panel">
+      <div class="editor-head">
+        <h2>Discard changes?</h2>
+      </div>
+      <p>Unsaved changes will be lost.</p>
+      <menu>
+        <button id="keepEditingBtn" type="button">Go back</button>
+        <button id="discardChangesBtn" type="button" class="danger-action">Proceed</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="deleteConfirmDialog" class="dialog">
+    <form method="dialog" class="dialog-panel confirm-panel">
+      <div class="editor-head">
+        <h2>Delete item?</h2>
+      </div>
+      <p id="deleteConfirmText">This item has content. Deleting it can be undone from the changelog.</p>
+      <menu>
+        <button id="cancelDeleteBtn" type="button">Cancel</button>
+        <button id="confirmDeleteBtn" type="button" class="danger-action">Delete</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="imageDialog" class="dialog image-dialog">
+    <form method="dialog" class="image-dialog-panel">
+      <div class="editor-head">
+        <span id="imageDialogCaption"></span>
+        <button value="close" class="icon-btn" aria-label="Close image" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <img id="imageDialogImg" alt="">
+    </form>
+  </dialog>
+
+  <dialog id="historyDialog" class="dialog">
+    <form method="dialog" class="dialog-panel history-panel">
+      <div class="editor-head">
+        <h2>Changelog</h2>
+        <button value="close" class="icon-btn" aria-label="Close changelog" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div id="historyList" class="history-list"></div>
+      <menu>
+        <button id="undoFromHistoryBtn" type="button"><i data-lucide="undo-2"></i><span>Undo latest</span></button>
+        <button value="close" class="primary-action">Done</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <dialog id="tutorialDialog" class="dialog">
+    <form method="dialog" class="dialog-panel tutorial-panel">
+      <div class="editor-head">
+        <h2>Travel board tutorial</h2>
+        <button value="close" class="icon-btn" aria-label="Close tutorial" title="Close"><i data-lucide="x"></i></button>
+      </div>
+      <div class="tutorial-body">
+        <section>
+          <h3>What this tool is for</h3>
+          <p>Use the board to collect hotels, restaurants, sights, transport ideas, and notes. Areas group cards by place. Days organize the actual itinerary.</p>
+        </section>
+        <section>
+          <h3>Cards and subcards</h3>
+          <p>Add a card with Add card. Open its settings to edit title, type, notes, pictures, links, linked days, and subcards. Subcards are smaller tasks or details inside a card and can have their own notes, links, and pictures. Delete cards from the card settings.</p>
+        </section>
+        <section>
+          <h3>Areas</h3>
+          <p>Add an area to create a space such as a city or neighborhood. Rename it in the area header, resize it with the corner handle, and delete it with the trash button. Moving an area moves the cards assigned to it.</p>
+        </section>
+        <section>
+          <h3>Days</h3>
+          <p>Add day creates the next date after the last day when possible. Edit the day title, date, and notes directly in the calendar. Link cards to days from card settings, or drag a card onto a day.</p>
+        </section>
+        <section>
+          <h3>Navigation</h3>
+          <p>On touch devices, switch between Board and Calendar from the toolbar. Pinch with two fingers to zoom. Hold two fingers and move to pan the canvas. Swipe with one finger on empty canvas or empty area space to pan. Cards still drag with one finger.</p>
+          <p>On desktop, scroll the mouse wheel over the board to zoom. Hold the right mouse button and drag to pan. Drag cards and area headers with the left mouse button.</p>
+        </section>
+        <section>
+          <h3>Undo and log</h3>
+          <p>Undo reverts the latest local edit. The log keeps the last 99 edits. Click a log entry to inspect what changed and the saved state after the update.</p>
+        </section>
+      </div>
+      <menu>
+        <button value="close" class="primary-action">Done</button>
+      </menu>
+    </form>
+  </dialog>
+
+  <script type="module" src="./app.js?v=37"></script>
+</body>
+</html>
